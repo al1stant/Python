@@ -34,9 +34,31 @@ def damage_pl(hp, damage):
     return max(0, hp - damage)
 
 def look_inv():
-    inv = " ".join(inventory.lower().split())
+    inv = " ".join(inventory)
     print(inv)
 
+def sword_damage():
+    if "меч" in inventory:
+        return 20
+    else:
+        return 5
+
+def heal(hp):
+    if "зелье" in inventory:
+        inventory.remove("зелье")
+        hp = min(100, hp + 30)
+        print("Вы выпили зелье. Здоровье: ", hp)
+    else:
+        print("У вас нет зелья.")
+        return hp
+
+def check_password():
+    entered_password = input("Введите пароль: ")
+
+    if entered_password == password:
+        return True
+    else:
+        return False
 
 print("Вы вошли в замок.")
 print("Вы оглянулись.")
@@ -50,8 +72,13 @@ while True:
         print("На полу лежит меч. 1 - подобрать, 2 - уйти ")
         sword = int(input())
         if sword == 1:
-            inventory.append("меч")
+            if "меч" not in inventory:
+                inventory.append("меч")
+            else:
+                print("У вас уже есть меч.")
+
             look_inv()
+
         elif sword == 2:
             break
 
@@ -87,19 +114,12 @@ while True:
         print("Вы прошли вперед и нашли дверь с кодовым замком.")
 
         while True:
-            entered_password = input("Введите пароль или 0, чтобы вернуться: ").strip()
-
-            if entered_password == "0":
-                print("Вы вернулись в зеркальный лабиринт.")
-                break
-            
-            elif entered_password == password:
-                print("Пароль верный! Замок щелкнул, и дверь открылась.")
-                print("За дверью оказался выход из замка. Вы выбрались и выиграли!")
+            if check_password():
+                print("Пароль подходит. Дверь открылась.")
+                print("За дверью оказался выход из замка. Вы победили!")
                 sys.exit()
-                
             else:
-                print("Неверный пароль. Дверь осталась закрытой.")
+                print("пароль неверный.")
 
     else:
         print("Введите 1, 2 или 3.")
@@ -113,8 +133,9 @@ while True:
         death(health)
 
     elif fight_start == "2":
-        health_evil = attack(health_evil, 10)
-        print("Вы ударили тролля и нанесли ему 10 урона.")
+        damage = sword_damage()
+        health_evil = attack(health_evil, damage)
+        print("Вы ударили тролля и нанесли ему", damage, "урона.")
         show_health_evil(health_evil)
         death_evil(health_evil)
         break
@@ -126,8 +147,9 @@ while True:
     fight = input("1 — Продолжить бой, 2 — Убежать: ").strip()
 
     if fight == "1":
-        health_evil = attack(health_evil, 10)
-        print("Вы ударили тролля и нанесли ему 10 урона.")
+        damage = sword_damage()
+        health_evil = attack(health_evil, damage)
+        print("Вы ударили тролля и нанесли ему", damage, "урона.")
         show_health_evil(health_evil)
         death_evil(health_evil)
 
